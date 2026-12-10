@@ -22,7 +22,7 @@ export function createMatch({ players, seed }) {
     v: 1, rng: seed >>> 0, round: 0, wins: [0, 0], active: 0, first: 0, turn: 0,
     phase: 'battle', winner: null, log: [],
     players: players.map((p) => ({
-      name: p.name, deck: p.deck.slice(), used: [], passive: p.passive || null,
+      name: p.name, deck: p.deck.slice(), owned: (p.owned || CARDS.map((c) => c.id)).slice(), used: [], passive: p.passive || null,
       hp: RULES.HP_MAX, sp: RULES.SP_MAX, el: null, effects: [], guard: 0,
       plays: [], slots: 0, swapped: false, lastStand: false,
     })),
@@ -139,12 +139,14 @@ export function canSwap(s, pi) {
   const left = unusedIds(p);
   if (left.some((id) => CARD_MAP.get(id).cat === 'atk')) return { ok: false, reason: '攻撃カードが残っています' };
   if (left.length === 0) return { ok: false, reason: '入れ替えるカードがありません' };
+  if (swapCandidates(s, pi).length === 0) return { ok: false, reason: '入れ替えに使える持ちカードがありません' };
   if (p.swapped) return { ok: false, reason: '入れ替えは1ターンに1回です' };
   if (p.slots >= RULES.PLAYS_PER_TURN) return { ok: false, reason: 'このターンはもう使えません' };
   return { ok: true };
 }
 
-export const swapCandidates = (s, pi) => CARDS.filter((c) => !s.players[pi].deck.includes(c.id)).map((c) => c.id);
+/** 持っているカードのうち、デッキに入っていないもの(入れ替えの候補) */
+export const swapCandidates = (s, pi) => s.players[pi].owned.filter((id) => !s.players[pi].deck.includes(id));
 
 export function getLegalActions(s, pi) {
   if (s.phase !== 'battle' || s.active !== pi) return [];
@@ -168,7 +170,7 @@ export function applyActionMutable(s, action) {
   if (action.type === 'SWAP_CARD') {
     const chk = canSwap(s, pi);
     if (!chk.ok) throw new RuleError('swap', chk.reason);
-    if (!CARD_MAP.has(action.takeId) || p.deck.includes(action.takeId)) throw new RuleError('swap', 'そのカードは選べません');
+    if (!CARD_MAP.has(action.takeId) || p.deck.includes(action.takeId) || !p.owned.includes(action.takeId)) throw new RuleError('swap', 'そのカードは選べません');
     const left = unusedIds(p);
     const out = left[randInt(s, 0, left.length - 1)];
     p.deck[p.deck.indexOf(out)] = action.takeId;

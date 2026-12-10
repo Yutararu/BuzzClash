@@ -6,6 +6,7 @@ export function viewFor(state, me) {
   const o = v.players[1 - me];
   o.deckSize = o.deck.length;
   o.deck = null;
+  o.owned = null;
   if (v.phase !== 'over') o.passive = null;
   return v;
 }

@@ -7,6 +7,8 @@ import { deckIsReady } from '../../store/storage.js';
 import { cleanName } from '../../session/base.js';
 import { PASSIVES } from '../../data/effects.js';
 import { BRAND } from '../../brand.js';
+import { ECONOMY } from '../../config.js';
+import { goldChip } from '../components/gold.js';
 
 export function mount(root, ctx) {
   let mode = 'host';
@@ -29,10 +31,10 @@ export function mount(root, ctx) {
     const d = ctx.data.decks[ctx.data.activeDeck];
     const v = validateRoomId(idInput.value);
     if (!v.ok) { err.textContent = v.message; idInput.focus(); return; }
-    if (!deckIsReady(d)) { err.textContent = 'デッキが50枚になっていません。先にデッキ編成をしてください'; return; }
+    if (!deckIsReady(d, ctx.data.owned)) { err.textContent = 'デッキが50枚になっていません。先にデッキ編成をしてください'; return; }
     ctx.data.profile = { ...ctx.data.profile, name: cleanName(nameInput.value, ''), roomId: v.id };
     ctx.save();
-    const info = { name: cleanName(nameInput.value, mode === 'host' ? 'ホスト' : 'ゲスト'), deck: d.cards, passive: d.passive, roomId: v.id };
+    const info = { name: cleanName(nameInput.value, mode === 'host' ? 'ホスト' : 'ゲスト'), deck: d.cards, passive: d.passive, owned: ctx.data.owned, roomId: v.id };
     session = mode === 'host' ? new OnlineHost(info) : new OnlineGuest(info);
     off = session.on((ev) => {
       if (ev.type === 'ready') { handedOff = true; off?.(); ctx.go('battle', { session }, { push: false }); }
@@ -67,7 +69,7 @@ export function mount(root, ctx) {
 
   function draw() {
     const d = ctx.data.decks[ctx.data.activeDeck];
-    const ok = deckIsReady(d);
+    const ok = deckIsReady(d, ctx.data.owned);
     wrap.replaceChildren(
       h('header', { class: 'bar-top' },
         h('button', { type: 'button', class: 'back', onClick: () => ctx.go('home', {}, { push: false }) }, '‹ もどる'),
@@ -85,8 +87,9 @@ export function mount(root, ctx) {
         h('h2', null, '使うデッキ'),
         h('div', { class: 'slot-tabs' }, ctx.data.decks.map((x, i) => h('button', {
           type: 'button', class: `slot${i === ctx.data.activeDeck ? ' on' : ''}`, onClick: () => { ctx.data.activeDeck = i; ctx.save(); draw(); },
-        }, h('b', null, x.name), h('small', null, deckIsReady(x) ? '50枚 OK' : `${x.cards.length}/50枚`)))),
+        }, h('b', null, x.name), h('small', null, deckIsReady(x, ctx.data.owned) ? '50枚 OK' : `${x.cards.length}/50枚`)))),
         h('p', { class: 'muted small' }, d.passive ? `パッシブ: ${PASSIVES[d.passive].name}` : 'パッシブ: なし'),
+        h('div', { class: 'reward-line' }, h('span', null, 'オンラインの勝ち'), goldChip(ECONOMY.REWARD.online.win), h('span', null, '負け'), goldChip(ECONOMY.REWARD.online.lose)),
         ok ? null : h('p', { class: 'warn-text' }, 'このデッキは50枚になっていません', h('button', { type: 'button', class: 'linklike', onClick: () => ctx.go('deck') }, 'デッキ編成へ'))),
       goBtn);
     hintEl.textContent = hintText();

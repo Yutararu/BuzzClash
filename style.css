@@ -166,6 +166,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .info-btn:hover { background: var(--yellow); }
 .card:has(.info-btn) footer { padding-left: 62px; }
 .card:has(.info-btn) .stars { display: none; }
+.tape-stars { margin-left: auto; font-size: 9.5px; letter-spacing: -1px; color: var(--ink); opacity: .85; white-space: nowrap; }
 .card-grid, .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px 12px; padding-top: 6px; }
 .picker-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px 8px; }
 .picker-grid .card { min-height: 130px; padding-left: 9px; padding-right: 9px; } .picker-grid .card .desc { font-size: 11px; }
@@ -399,3 +400,27 @@ a.btn { text-decoration: none; }
 }
 @media (max-width: 380px) { .row2 { grid-template-columns: 1fr; } .card-grid { grid-template-columns: repeat(2, 1fr); gap: 10px 8px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* ---- ゴールド・ショップ ---- */
+.gold { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-weight: 400; color: #ffd84a; font-size: 15px; white-space: nowrap; }
+.gold i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #fff3a6, #f5b800 70%); color: #7a5200; font-size: 11px; font-weight: 900; font-family: var(--font-ui); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2); flex: none; }
+.gold.big { font-size: 28px; } .gold.big i { width: 30px; height: 30px; font-size: 15px; }
+.gold.short { color: var(--chalk-dim); } .gold.short i { filter: grayscale(.75); }
+.deck-status { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; }
+.wallet { display: inline-flex; align-items: center; gap: 6px; color: var(--chalk-dim); font-weight: 900; font-size: 13px; }
+.balance { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: end; padding: 12px 14px; background: var(--board-2); border: 2px dashed var(--line); border-radius: 16px; margin-bottom: 10px; }
+.balance small { display: block; color: var(--chalk-dim); font-size: 11.5px; font-weight: 900; margin-bottom: 2px; }
+.balance b { font-family: var(--font-display); font-weight: 400; font-size: 18px; }
+.shop { max-width: 980px; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 12px; padding-top: 8px; }
+.shop-item { display: flex; flex-direction: column; gap: 8px; }
+.shop-item .card { flex: 1; }
+.shop-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.buy-line { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.buy-line.after { border-bottom: 0; font-weight: 900; }
+.reward-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--chalk-dim); font-weight: 700; }
+.reward-result { display: flex; align-items: center; justify-content: center; gap: 4px 10px; flex-wrap: wrap; margin: 6px 0 10px; padding: 8px 12px; background: rgba(255, 216, 74, .1); border: 2px dashed #ffd84a; border-radius: 12px; font-weight: 900; }
+.reward-result small { color: var(--chalk-dim); }
+.shop-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; font-size: 13px; color: var(--chalk-dim); }
+.shop-hint span { flex: 1 1 200px; }
+@media (min-width: 700px) { .shop-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }

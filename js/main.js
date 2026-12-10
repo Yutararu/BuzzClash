@@ -8,10 +8,11 @@ import * as lobby from './ui/screens/lobby.js';
 import * as battle from './ui/screens/battle.js';
 import * as rules from './ui/screens/rules.js';
 import * as origins from './ui/screens/origins.js';
+import * as shop from './ui/screens/shop.js';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 document.title = BRAND.name;
-const screens = { home, deck, cpu, lobby, battle, rules, origins };
+const screens = { home, deck, cpu, lobby, battle, rules, origins, shop };
 const app = document.getElementById('app');
 let cleanup = null;
 let current = null;

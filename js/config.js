@@ -6,7 +6,7 @@ export const RULES = {
   WINS_TO_MATCH: 3,         // 先に取ったほうが勝ちのラウンド数
   DECK_SIZE: 50,            // デッキ枚数(全200種から重複なしで50枚)
   PLAYS_PER_TURN: 2,        // 1ターンに使える枠(同じ区分は2枚使えない)
-  TURN_LIMIT: 15,           // 1ラウンドの各プレイヤーのターン上限(超えたらHPの割合で判定)
+  TURN_LIMIT: 20,           // 1ラウンドの各プレイヤーのターン上限(超えたらHPの割合で判定)
 
   BASE_HIT: 0.95,           // 基本命中率
   BASE_CRIT: 0.10,          // 基本クリティカル率
@@ -26,4 +26,12 @@ export const RULES = {
   AUTO_PASSIVE_EVERY_ROUND: true,
   LAST_STAND_RATIO: 0.2,    // 背水の陣の発動ライン
   LAST_STAND_TURNS: 2,
+};
+
+// ゴールドとショップ。数値はここで調整できます(カードごとの値段を変えたいときは data/shop.js の PRICE_OVERRIDE)。
+export const ECONOMY = {
+  // 対戦が終わったときにもらえるゴールド。オンライン対戦の勝ちが一番多い
+  REWARD: { cpu: { win: 100, lose: 25 }, online: { win: 250, lose: 40 } },
+  // ショップの値段(レア度ごと)。強いカードほど高い
+  PRICE: { 1: 60, 2: 120, 3: 250, 4: 500, 5: 1000, 6: 2000 },
 };

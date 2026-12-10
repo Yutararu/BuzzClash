@@ -4,6 +4,9 @@ import { CARDS } from '../js/data/cards.js';
 import { STATUS, PASSIVES } from '../js/data/effects.js';
 import { ELEMENT_TABLE, ELEMENTS, GROUP_OF, ELEMENT_COLOR } from '../js/data/elements.js';
 import { ORIGINS } from '../js/data/origins.js';
+import { STARTER_IDS } from '../js/data/starter.js';
+import { priceOf, rewardFor } from '../js/data/shop.js';
+import { ECONOMY } from '../js/config.js';
 
 assert.equal(CARDS.length, 200, 'カードは200種');
 assert.equal(new Set(CARDS.map((c) => c.id)).size, 200, 'IDの重複なし');
@@ -54,3 +57,21 @@ for (const c of CARDS) { const k = `${c.cat}☆${c.r}`; (by[k] ||= []).push(c); 
 for (const cat of ['atk', 'def', 'heal', 'spc']) {
   console.log(cat.padEnd(5), [1, 2, 3, 4, 5, 6].map((r) => { const l = by[`${cat}☆${r}`] || []; return l.length ? `☆${r}:${l.length}枚/SP${Math.min(...l.map((c) => c.cost))}-${Math.max(...l.map((c) => c.cost))}` : ''; }).filter(Boolean).join('  '));
 }
+
+// ---- 基本デッキ・ショップ ----
+assert.equal(STARTER_IDS.length, 50, '基本デッキは50枚');
+assert.equal(new Set(STARTER_IDS).size, 50, '基本デッキに重複なし');
+for (const id of STARTER_IDS) assert.ok(ids.has(id), `基本デッキのID ${id} が存在しない`);
+const starterCat = (cat) => STARTER_IDS.filter((id) => CARDS.find((c) => c.id === id).cat === cat).length;
+const starterMax = Math.max(...STARTER_IDS.map((id) => CARDS.find((c) => c.id === id).r));
+console.log(`基本デッキ: 攻${starterCat('atk')} 守${starterCat('def')} 治${starterCat('heal')} 特${starterCat('spc')} / 最高レア☆${starterMax}`);
+for (const c of CARDS) assert.ok(priceOf(c) > 0, `${c.id} の値段`);
+for (let r = 1; r < 6; r++) assert.ok(ECONOMY.PRICE[r] < ECONOMY.PRICE[r + 1], '強い(レア度が高い)ほど高い値段');
+assert.ok(rewardFor('cpu', true) > rewardFor('cpu', false), 'CPU戦は勝ちの方が多い');
+assert.ok(rewardFor('host', true) > rewardFor('cpu', true), 'オンライン勝利はCPU勝利より多い');
+const shopCards = CARDS.filter((c) => !STARTER_IDS.includes(c.id));
+const total = shopCards.reduce((n, c) => n + priceOf(c), 0);
+const byR = [1, 2, 3, 4, 5, 6].map((r) => `☆${r}:${shopCards.filter((c) => c.r === r).length}枚×${ECONOMY.PRICE[r]}G`).join('  ');
+console.log(`ショップ: ${shopCards.length}枚、全部買うと${total.toLocaleString('ja-JP')}G`);
+console.log('  ' + byR);
+console.log(`  CPU戦の勝ち${ECONOMY.REWARD.cpu.win}Gなら全部で約${Math.ceil(total / ECONOMY.REWARD.cpu.win)}勝、オンラインの勝ち${ECONOMY.REWARD.online.win}Gなら約${Math.ceil(total / ECONOMY.REWARD.online.win)}勝`);

@@ -8,6 +8,7 @@ import { RULES } from '../../config.js';
 import { autoFillDeck, DECK_TARGET } from '../../engine/deck.js';
 import { DECK_SLOTS } from '../../store/storage.js';
 import { cardEl } from '../components/card.js';
+import { goldChip } from '../components/gold.js';
 import { showCardDetail } from '../components/cardDetail.js';
 
 export function mount(root, ctx) {
@@ -31,6 +32,7 @@ export function mount(root, ctx) {
   const grid = h('div', { class: 'card-grid' });
   const countLabel = h('span', { class: 'result-count' });
   const mini = h('div', { class: 'mini-meter', 'aria-hidden': 'true' });
+  const owned = () => ctx.data.owned;
 
   function drawSlots() {
     slotsBox.replaceChildren(...ctx.data.decks.map((d, i) => h('button', {
@@ -72,10 +74,10 @@ export function mount(root, ctx) {
   }
   function drawGrid() {
     const picked = new Set(deck().cards);
-    const list = CARDS.filter((c) => (f.cat === 'all' || c.cat === f.cat) && (f.el === 'all' || c.el === f.el)
+    const list = CARDS.filter((c) => owned().includes(c.id) && (f.cat === 'all' || c.cat === f.cat) && (f.el === 'all' || c.el === f.el)
       && (f.r === 'all' || c.r === Number(f.r)) && (!f.q || c.name.toLowerCase().includes(f.q.toLowerCase())) && (!f.only || picked.has(c.id)))
       .sort(sortFns[f.sort]);
-    countLabel.textContent = `${list.length}種を表示`;
+    countLabel.textContent = `${list.length}枚を表示(持っているカード ${owned().length}/${CARDS.length})`;
     grid.replaceChildren(...list.map((c) => cardEl(c, { picked: picked.has(c.id), selected: picked.has(c.id), onClick: toggle, onInfo: showCardDetail })));
     if (!list.length) grid.append(h('p', { class: 'muted empty' }, '条件に合うカードがありません'));
   }
@@ -94,6 +96,7 @@ export function mount(root, ctx) {
       h('button', { type: 'button', class: 'back', 'aria-label': 'ホームへ戻る', onClick: () => ctx.go('home', {}, { push: false }) }, '‹ もどる'),
       h('h1', null, 'デッキ編成')),
     h('section', { class: 'panel' },
+      h('div', { class: 'shop-hint' }, h('span', null, '持っているカードから50枚を選びます。'), h('button', { type: 'button', class: 'btn small', onClick: () => ctx.go('shop') }, 'ショップへ'), goldChip(ctx.data.gold)),
       slotsBox,
       h('div', { class: 'row2' },
         h('label', { class: 'field' }, h('span', null, 'デッキ名'), nameInput),
@@ -102,7 +105,7 @@ export function mount(root, ctx) {
       meter, comp,
       h('div', { class: 'btn-row' },
         h('button', { type: 'button', class: 'btn primary', onClick: () => {
-          deck().cards = autoFillDeck(deck().cards, Math.random); ctx.save(); drawAll();
+          deck().cards = autoFillDeck(deck().cards, Math.random, owned()); ctx.save(); drawAll();
           toast('足りない分をおまかせで埋めました');
         } }, 'おまかせで埋める'),
         h('button', { type: 'button', class: 'btn', onClick: () => {
@@ -114,7 +117,7 @@ export function mount(root, ctx) {
       catFilter,
       h('div', { class: 'row-filters' },
         sel('属性', [['all', '属性: すべて'], ...ELEMENTS.map((e) => [e, e])], 'el'),
-        sel('レア度', [['all', 'レア度: すべて'], ...[1, 2, 3, 4, 5, 6].map((r) => [String(r), '★'.repeat(r)])], 'r'),
+        sel('レア度', [['all', 'レア: すべて'], ...[1, 2, 3, 4, 5, 6].map((r) => [String(r), '★'.repeat(r)])], 'r'),
         sel('並び順', [['cat', '並び: 区分'], ['rarity', '並び: レア度'], ['cost', '並び: SP'], ['name', '並び: 名前']], 'sort')),
       h('div', { class: 'row-filters' },
         h('input', { type: 'search', class: 'input grow', placeholder: 'カード名で探す', 'aria-label': 'カード名で探す', onInput: (e) => { f.q = e.target.value.trim(); drawGrid(); } }),

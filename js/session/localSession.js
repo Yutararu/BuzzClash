@@ -1,7 +1,6 @@
 // CPU対戦のセッション。ゲームの state はここ(自分の端末)だけが持つ。
 import { createMatch, applyAction, RuleError } from '../engine/rules.js';
 import { viewFor } from '../engine/view.js';
-import { randomDeck, randomPassive } from '../engine/deck.js';
 import { newSeed } from '../engine/rng.js';
 import { CpuPlayer, CPU_LEVELS } from '../players/cpu.js';
 import { Session } from './base.js';
@@ -9,11 +8,11 @@ import { Session } from './base.js';
 const CPU_NAMES = { easy: 'CPU(やさしい)', normal: 'CPU(ふつう)', hard: 'CPU(つよい)' };
 
 export class LocalSession extends Session {
-  constructor({ name, deck, passive, level }) {
+  constructor({ name, deck, passive, owned, level }) {
     super();
     this.kind = 'cpu';
     this.me = 0;
-    this.mine = { name, deck, passive };
+    this.mine = { name, deck, passive, owned };
     this.level = CPU_LEVELS[level] ? level : 'normal';
     this.timer = null;
     this.dead = false;
@@ -21,8 +20,8 @@ export class LocalSession extends Session {
   }
 
   start() {
-    const rs = { rng: newSeed(), log: [] };
-    const cpu = { name: CPU_NAMES[this.level], deck: randomDeck(rs), passive: randomPassive(rs) };
+    // CPUは、あなたと同じデッキ・パッシブ・持ちカードで戦う(カードの強さで差がつかない)
+    const cpu = { name: CPU_NAMES[this.level], deck: this.mine.deck.slice(), passive: this.mine.passive, owned: (this.mine.owned || this.mine.deck).slice() };
     this.state = createMatch({ players: [this.mine, cpu], seed: newSeed() });
     this.cpu = new CpuPlayer(this.level, newSeed());
     this.view = viewFor(this.state, 0);

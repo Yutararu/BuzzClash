@@ -3,6 +3,7 @@ import { createMatch, applyActionMutable } from '../js/engine/rules.js';
 import { randomDeck, randomPassive } from '../js/engine/deck.js';
 import { CpuPlayer } from '../js/players/cpu.js';
 import { CARD_MAP } from '../js/data/cards.js';
+import { STARTER_IDS } from '../js/data/starter.js';
 
 const N = Number(process.argv[2] || 100);
 const LV = process.argv[3] || 'normal';
@@ -13,7 +14,8 @@ const cardStat = new Map();
 const t0 = Date.now();
 for (let m = 0; m < N; m++) {
   const rs = { rng: 1000 + m * 31, log: [] };
-  const decks = [randomDeck(rs), randomDeck(rs)];
+  // DECKS=starter なら、基本デッキ同士(CPU戦と同じミラー)で確認する
+  const decks = process.env.DECKS === 'starter' ? [STARTER_IDS.slice(), STARTER_IDS.slice()] : [randomDeck(rs), randomDeck(rs)];
   const pass = [randomPassive(rs), randomPassive(rs)];
   const s = createMatch({ players: [{ name: 'A', deck: decks[0], passive: pass[0] }, { name: 'B', deck: decks[1], passive: pass[1] }], seed: 7000 + m });
   const cpus = [new CpuPlayer(LV, 11 + m), new CpuPlayer(LV2, 99 + m)];

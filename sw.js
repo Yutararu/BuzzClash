@@ -1,20 +1,20 @@
 // BUZZ CLASH Service Worker: アプリ本体をキャッシュして、オフラインでも起動できるようにする。
 // ファイルを更新したら VERSION を上げると、利用者の端末のキャッシュが入れ替わる。
-const VERSION = 'buzzclash-v1.2.0';
+const VERSION = 'buzzclash-v1.3.0';
 const RUNTIME = 'buzzclash-runtime-v1';
 
 const SHELL = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './js/main.js', './js/config.js', './js/brand.js',
-  './js/data/cards.js', './js/data/effects.js', './js/data/elements.js', './js/data/origins.js',
+  './js/data/cards.js', './js/data/effects.js', './js/data/elements.js', './js/data/origins.js', './js/data/starter.js', './js/data/shop.js',
   './js/engine/rng.js', './js/engine/status.js', './js/engine/combat.js', './js/engine/rules.js', './js/engine/view.js', './js/engine/deck.js',
   './js/players/cpu.js',
   './js/session/base.js', './js/session/localSession.js', './js/session/onlineSession.js',
-  './js/net/transport.js', './js/store/storage.js',
+  './js/net/transport.js', './js/store/storage.js', './js/store/economy.js',
   './js/ui/dom.js', './js/ui/overlay.js', './js/ui/format.js',
-  './js/ui/components/card.js', './js/ui/components/picker.js', './js/ui/components/elementInfo.js', './js/ui/components/cardDetail.js', './js/ui/components/help.js',
-  './js/ui/screens/home.js', './js/ui/screens/deck.js', './js/ui/screens/cpu.js', './js/ui/screens/lobby.js', './js/ui/screens/battle.js', './js/ui/screens/rules.js', './js/ui/screens/origins.js',
+  './js/ui/components/card.js', './js/ui/components/picker.js', './js/ui/components/elementInfo.js', './js/ui/components/cardDetail.js', './js/ui/components/help.js', './js/ui/components/gold.js',
+  './js/ui/screens/home.js', './js/ui/screens/deck.js', './js/ui/screens/cpu.js', './js/ui/screens/lobby.js', './js/ui/screens/battle.js', './js/ui/screens/rules.js', './js/ui/screens/origins.js', './js/ui/screens/shop.js',
 ];
 
 // 外部から読むもの(通信ライブラリとフォント)だけ、取得できたらキャッシュしておく

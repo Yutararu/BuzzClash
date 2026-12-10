@@ -19,7 +19,8 @@ export function cardEl(card, opts = {}) {
   const cat = CATEGORY[card.cat];
   const label = `${card.name} ${cat.label} ${card.el} 消費SP${cardCost(card)}`;
   const el = h('article', { class: `card${selected ? ' selected' : ''}${opts.picked ? ' picked' : ''}`, 'data-cat': card.cat, 'data-id': card.id, style: { '--el': ELEMENT_COLOR[card.el] }, 'aria-label': onClick ? null : label },
-    h('div', { class: 'tape' }, h('span', { class: 'el' }, card.el), rel ? h('span', { class: `rel rel-${rel}` }, RELATION_LABEL[rel]) : null),
+    h('div', { class: 'tape' }, h('span', { class: 'el' }, card.el), rel ? h('span', { class: `rel rel-${rel}` }, RELATION_LABEL[rel]) : null,
+      onInfo ? h('span', { class: 'tape-stars', 'aria-label': `レア度${card.r}` }, stars(card.r)) : null), // 「元ネタ」ボタンがあるカードは、星を帯に出す
     h('div', { class: 'stamp', title: cat.label }, cat.short),
     h('h3', { class: 'name' }, card.name),
     h('p', { class: 'desc' }, describeCard(card)),

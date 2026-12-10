@@ -1,6 +1,6 @@
 // ルール説明・属性相性表・効果一覧。データから生成するので、数値を変えても表示が追従する。
 import { h, segmented } from '../dom.js';
-import { RULES } from '../../config.js';
+import { RULES, ECONOMY } from '../../config.js';
 import { STATUS, STATUS_ICON, PASSIVES } from '../../data/effects.js';
 import { elementTable } from '../components/elementInfo.js';
 
@@ -22,7 +22,7 @@ export function mount(root, ctx) {
       h('ul', null,
         li('カードは1ターンに2枚まで。ただし、同じ区分(攻+攻など)は使えません。'),
         li('山札はありません。デッキの50枚から、使っていないカードならいつでも好きなものを使えます。'),
-        li('攻撃カードを使い切ったときだけ、デッキの使っていない1枚(ランダム)と、持っているほかのカード1枚を入れ替えられます(カード1枚分の枠を使います)。')),
+        li('攻撃カードを使い切ったときだけ、デッキの使っていない1枚(ランダム)と、持っているカードのうちデッキに入っていない1枚を入れ替えられます(カード1枚分の枠を使います)。')),
       h('h2', null, 'カードの区分'),
       h('ul', null,
         li(h('b', null, '攻'), ' … 指定した属性のダメージを与えます。使うと自分の属性がその属性に変わります。'),
@@ -34,6 +34,12 @@ export function mount(root, ctx) {
       h('ul', null,
         li(`弱点: ダメージ${R.WEAK_MULT}倍`), li(`耐性: ダメージ${R.RESIST_MULT}倍`),
         li('吸収: ダメージを受けず、その分HPが回復'), li('反射: ダメージを受けず、そのまま相手に返る')),
+      h('h2', null, 'ゴールドとショップ'),
+      h('ul', null,
+        li('最初は「基本デッキ」の50枚だけを持っていて、そのままデッキになります。'),
+        li(`対戦が終わるともらえます。CPU戦は勝ち${ECONOMY.REWARD.cpu.win}G・負け${ECONOMY.REWARD.cpu.lose}G、オンライン対戦は勝ち${ECONOMY.REWARD.online.win}G・負け${ECONOMY.REWARD.online.lose}Gです。`),
+        li('ショップで、持っていないカードをゴールドで買えます。強い(レア度の高い)カードほど高くなります。'),
+        li('CPUは、あなたと同じデッキ・パッシブで戦います。買ったカードは、デッキ編成で入れ替えて使います。')),
       h('h2', null, 'ターンの数え方'),
       h('p', null, `自分への「1ターン」の効果は、今のターンと次の自分のターンまで続きます。相手への「1ターン」の効果は、相手の次のターンが終わるまでです。1ラウンドがお互い${R.TURN_LIMIT}ターンを超えたときは、HPの割合が高い方がそのラウンドを獲得します。`),
       h('h2', null, 'ダメージの計算'),

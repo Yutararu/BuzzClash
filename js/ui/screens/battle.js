@@ -12,6 +12,9 @@ import { showElementInfo, elementTable, elChip } from '../components/elementInfo
 import { showCardDetail, originOf } from '../components/cardDetail.js';
 import { showHelp } from '../components/help.js';
 import { formatEvent, floatersFor } from '../format.js';
+import { rewardFor } from '../../data/shop.js';
+import { addGold } from '../../store/economy.js';
+import { goldChip } from '../components/gold.js';
 
 const REL_HINT = { weak: `弱点を突ける! ダメージ${RULES.WEAK_MULT}倍`, resist: `耐性あり。ダメージ${RULES.RESIST_MULT}倍`, absorb: '吸収される! 相手が回復してしまう', reflect: '反射される! 自分にダメージが返る' };
 
@@ -161,7 +164,14 @@ export function mount(root, ctx, { session }) {
     renderTop(view);
     refreshTray(view);
     renderDock(view);
-    if (view.phase === 'over' && !resultShown) { resultShown = true; later(() => showResult(view), 1400 + delay); }
+    if (view.phase === 'over' && !resultShown) {
+      resultShown = true;
+      // 報酬は結果が出た瞬間に1回だけ渡す(画面を閉じても取りこぼさない)
+      const reward = rewardFor(session.kind, view.winner === me);
+      addGold(ctx.data, reward);
+      ctx.save();
+      later(() => showResult(view, reward), 1400 + delay);
+    }
   }
 
   function resetForNewMatch() {
@@ -350,16 +360,18 @@ export function mount(root, ctx, { session }) {
   }
 
   // ---------- 結果 ----------
-  function showResult(view) {
+  function showResult(view, reward) {
     const won = view.winner === me;
     resultModal = modal({
       title: won ? '勝利!' : '敗北…', dismissable: false, cls: `result ${won ? 'win' : 'lose'}`,
       body: h('div', { class: 'result-body' },
         h('div', { class: 'score' }, h('b', null, view.wins[me]), h('span', null, '-'), h('b', null, view.wins[opp])),
         h('p', { class: 'muted' }, `${view.players[me].name} vs ${view.players[opp].name}`),
+        h('div', { class: 'reward-result' }, h('span', null, 'ゴールド獲得'), goldChip(`+${reward}`), h('small', null, `所持 ${ctx.data.gold.toLocaleString('ja-JP')}G`)),
         h('p', { class: 'muted small', id: 'rematch-note' }, '')),
       actions: [
         { label: 'もう一度', primary: true, keepOpen: true, onClick: () => { session.rematch(); if (session.kind !== 'cpu') { const n = document.getElementById('rematch-note'); if (n) n.textContent = '相手の返事を待っています…'; } } },
+        { label: 'ショップへ', onClick: () => ctx.go('shop') },
         session.kind === 'cpu' ? { label: 'デッキを見直す', onClick: () => ctx.go('deck') } : null,
         { label: 'ホームへ', onClick: leaveToHome },
       ].filter(Boolean),
