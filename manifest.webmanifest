@@ -1,0 +1,20 @@
+{
+  "name": "BUZZ CLASH 流行語カードバトル",
+  "short_name": "BUZZ",
+  "description": "流行語カードのデッキを組んで、CPUや友達と1対1で対戦するカードゲーム。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14231f",
+  "theme_color": "#14231f",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
