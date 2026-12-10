@@ -10,7 +10,7 @@ import * as rules from './ui/screens/rules.js';
 import * as origins from './ui/screens/origins.js';
 import * as shop from './ui/screens/shop.js';
 
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.3.1';
 document.title = BRAND.name;
 const screens = { home, deck, cpu, lobby, battle, rules, origins, shop };
 const app = document.getElementById('app');

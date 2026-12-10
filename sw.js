@@ -1,6 +1,6 @@
 // BUZZ CLASH Service Worker: アプリ本体をキャッシュして、オフラインでも起動できるようにする。
 // ファイルを更新したら VERSION を上げると、利用者の端末のキャッシュが入れ替わる。
-const VERSION = 'buzzclash-v1.3.0';
+const VERSION = 'buzzclash-v1.3.1';
 const RUNTIME = 'buzzclash-runtime-v1';
 
 const SHELL = [
